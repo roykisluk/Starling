@@ -209,7 +209,7 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
 
 ### 2026-10-11 — Notion page created without a Date
 - **Symptom:** the 2026-10-07 meeting page
-   had an empty Date; the 7 pages around it were fine.
+  had an empty Date; the 7 pages around it were fine.
 - **Root cause:** `notion-meeting` left the Date to the headless `claude -p` call. Its
   session log shows the `notion-create-pages` call set only Meeting name + Summary.
   The prompt says "non-negotiable"; the model skipped it anyway, and nothing checked.
@@ -375,3 +375,10 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
 - **Not yet seen:** a full real `record` run; whether the summary should also read Roy's
   My Notes (it doesn't — the model is told only not to touch them). Discard (USR1)
   leaves the page in Notion.
+
+### 2026-11-13 — cleaned for a public repo
+- Meeting Notes data source id moved out of `notion-meeting-page` into the Keychain
+  (`-a notion-meeting -s notion-meetings-ds`, or env `NOTION_MEETINGS_DS`); README shows setup.
+- Attendee names and a street name removed from this log; MIT LICENSE added. Older commits
+  still hold them (and the id): harmless without the Notion token, history not rewritten.
+- Keep it this way: no attendee names, meeting content, or Notion ids in tracked files.
