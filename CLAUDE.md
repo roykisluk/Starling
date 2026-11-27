@@ -408,3 +408,21 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   Notion id; no secrets. Never write
   old SHAs in tracked files.
 - **Rule:** any older clone must be reset, not pulled, or its next pull merges the old history back in.
+
+### 2026-11-27 — meeting page left half-done: transcript appended, no summary or title
+- **Symptom:** the 2026-11-26 17:30 `record` page had My Notes + Transcript, but kept the tentative
+  `Meeting YYYY-MM-DD HH:MM` title, an empty Summary, and no summary sections. `record` did not report an error.
+- **Root cause:** the headless `claude -p` summary session had **no Notion tools**. Its session log shows
+  ToolSearch for "notion" returned nothing (only chrome-devtools was listed as failed), so the claude.ai
+  connector simply wasn't loaded yet in that run. The model wrote a "couldn't fill the page" reply, but
+  **`claude -p` exited 0**, and `notion-meeting` trusted only the exit code, so it went on and appended the transcript.
+  The same call a day later found the connector fine (via ToolSearch). So this is intermittent, not a broken config.
+- **Fix:** `notion-meeting` now counts the step as done only when the reply is literally `done`
+  (case, spaces, `.` and `*` ignored); otherwise it retries up to 3× (30 s apart), then fails with
+  the retry line **before** the transcript append.
+- **How to find it next time:** headless runs leave a session log in `~/.claude/projects/<cwd>/*.jsonl`;
+  grep for "filling in one existing Notion meeting page" and read the tool calls.
+- **Trap for the retry:** if the transcript is already on the page, rerunning `notion-meeting` appends it a
+  second time and puts the summary *below* it. Fill such a page by hand (insert the summary above `### Transcript`).
+- **Open:** that run also left no `.segments.txt` and took ~1 h, which looks like the Mac fallback rather than tbox
+  (not checked; nothing captured the terminal output).

@@ -92,10 +92,19 @@ Reply with only the word done."
 
 print "notion-meeting: summarizing into $url via claude (~30-60s)..."
 err=$(mktemp)
-reply=$(claude -p "$prompt" --model opus \
-  --allowedTools "mcp__claude_ai_Notion__notion-update-page" \
-  < "$txt" 2>"$err")
-rc=$?
+# claude exits 0 even when it did nothing: the claude.ai Notion connector loads
+# asynchronously and can be missing from a headless session (lesson log
+# 2026-11-27). So success = the reply is exactly "done"; anything else is a
+# failure, retried a few times since the connector usually shows up later.
+for attempt in 1 2 3; do
+  reply=$(claude -p "$prompt" --model opus \
+    --allowedTools "mcp__claude_ai_Notion__notion-update-page" \
+    < "$txt" 2>"$err")
+  rc=$?
+  [[ $rc == 0 && ${${reply//[[:space:].*]/}:l} == done ]] && break
+  (( rc == 0 )) && rc=99   # ran, but did not do the job
+  (( attempt < 3 )) && { print -u2 "notion-meeting: summary not written (attempt $attempt), retrying in 30s..."; sleep 30; }
+done
 
 if (( rc != 0 )); then
   print -u2 "notion-meeting: Notion summary failed (claude exit $rc)."
