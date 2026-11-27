@@ -379,8 +379,8 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
 ### 2026-11-13 — cleaned for a public repo
 - Meeting Notes data source id moved out of `notion-meeting-page` into the Keychain
   (`-a notion-meeting -s notion-meetings-ds`, or env `NOTION_MEETINGS_DS`); README shows setup.
-- Attendee names and a street name removed from this log; MIT LICENSE added. Older commits
-  still hold them (and the id): harmless without the Notion token, history rewritten 2026-11-27 (below).
+- Attendee names and a street name removed from this log; MIT LICENSE added. History rewritten
+  2026-11-27 to remove them (and the id) from older commits too (below).
 - Keep it this way: no attendee names, meeting content, or Notion ids in tracked files.
 
 ### 2026-11-27 — history rewritten to drop names, a title, a quote and the Notion id (Roy)
@@ -388,7 +388,7 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   53 commits still held three attendee first names, one meeting title, a quoted voice note and the Meeting
   Notes data-source id. Same choice as the Resume repo (see its CLAUDE.md, 2026-11-13).
 - **Fix:** `git filter-repo --replace-text R --replace-message R` with every rule written as `regex:`, the
-  specific rules first (each one turns the old line into exactly the wording that 9632ec9 later used), then
+  specific rules first (each one turns the old line into exactly the wording that 770eee0 later used), then
   catch-alls (`NAME-REMOVED`, `TITLE-REMOVED`, `QUOTE-REMOVED`; the id → `NOTION-DS-REMOVED`). No file dropped:
   no audio, transcript or token was ever committed. Force-pushed `main` (no ruleset on this repo, no forks).
 - **Trap:** filter-repo applies all `literal:` rules **before** any `regex:` rule, whatever the file order. The
@@ -398,8 +398,10 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   (`notion-append-transcript --self-check`, `srtfix.py --demo`) pass. Clones on tbox and Ubuntu had nothing
   unique and were reset to `origin/main` + `gc --prune=now`. Backup of the old history:
   `~/Backups/Transcriber-pre-rewrite-2026-11-27.git` (Mac only).
-- **Left on purpose:** the deleted test page id in `notion-append-transcript`'s self-check (Roy's call), and the
+- **Left on purpose:** a test page id in `notion-append-transcript`'s self-check (Roy's call), and the
   TAU email on 4 old commits' author line (not in scope; Roy can ask for a mailmap rewrite).
-- **Still reachable:** GitHub still serves the old head `72a8cef` by SHA after the push (checked with
-  `gh api .../commits/72a8cef`). Only someone holding an old SHA can find it; GitHub Support can purge it.
+- **Still reachable:** after the push GitHub still served the old commits (their diffs show the removed names),
+  and the public activity feed lists the force-push with the old head SHA, so a visitor can click through to
+  them. Only GitHub Support can purge that (name the repo and the old SHAs, from the backup mirror). Never write
+  old SHAs in tracked files.
 - **Rule:** any older clone must be reset, not pulled, or its next pull merges the old history back in.
