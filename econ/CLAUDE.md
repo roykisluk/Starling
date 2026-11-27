@@ -253,7 +253,7 @@ original `Qwen/Qwen3-ASR-1.7B` + `Qwen3-ForcedAligner-0.6B` (bf16, RTX 4000 Ada 
 
 
 ### 2026-10-01 — first bulk run on tbox (90 lectures, 152 h): a crash can orphan vLLM's engine
-Driver + details: `Courses` repo, `Tools/tbox/run.sh` and skill `tbox-transcribe`.
+Driver + details: `Courses` repo, `Archive/tools/tbox/run.sh` and skill `tbox-transcribe`.
 - **Symptom:** after ~10 good files, every later file failed in seconds: vLLM `ValueError: No available
   memory for the cache blocks`, 123 tries in a row. GPU 0% busy but 11 GB used.
 - **Root cause:** when the main process dies (host-CPU segfault/TypeError), vLLM's `VLLM::EngineCore`
