@@ -402,6 +402,9 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   TAU email on 4 old commits' author line (not in scope; Roy can ask for a mailmap rewrite).
 - **Still reachable:** after the push GitHub still served the old commits (their diffs show the removed names),
   and the public activity feed lists the force-push with the old head SHA, so a visitor can click through to
-  them. Only GitHub Support can purge that (name the repo and the old SHAs, from the backup mirror). Never write
+  them. Only GitHub Support can purge that (name the repo and the old SHAs, from the backup mirror). Self-service
+  alternative: delete + recreate the repo (it had 0 stars, forks, issues). **Roy, 2026-11-27: leave it, not worth
+  it.** What stays exposed: three first names with meeting dates, one meeting title, a street name, a dead
+  Notion id; no secrets. Never write
   old SHAs in tracked files.
 - **Rule:** any older clone must be reset, not pulled, or its next pull merges the old history back in.
