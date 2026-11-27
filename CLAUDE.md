@@ -398,8 +398,8 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   (`notion-append-transcript --self-check`, `srtfix.py --demo`) pass. Clones on tbox and Ubuntu had nothing
   unique and were reset to `origin/main` + `gc --prune=now`. Backup of the old history:
   `~/Backups/Transcriber-pre-rewrite-2026-11-27.git` (Mac only).
-- **Left on purpose (Roy):** the deleted test page id in `notion-append-transcript`'s self-check, and the TAU
-  email on 4 old commits' author line.
+- **Left on purpose:** the deleted test page id in `notion-append-transcript`'s self-check (Roy's call), and the
+  TAU email on 4 old commits' author line (not in scope; Roy can ask for a mailmap rewrite).
 - **Still reachable:** GitHub still serves the old head `72a8cef` by SHA after the push (checked with
   `gh api .../commits/72a8cef`). Only someone holding an old SHA can find it; GitHub Support can purge it.
 - **Rule:** any older clone must be reset, not pulled, or its next pull merges the old history back in.
