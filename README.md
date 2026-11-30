@@ -1,4 +1,4 @@
-# Local Hebrew meeting transcription (macOS)
+# Starling — local Hebrew meeting transcription (macOS)
 
 Zero-cost, fully local pipeline: record your mic **plus** system audio (e.g. a
 Zoom call, without Zoom's recorder), then transcribe to Hebrew with
@@ -31,8 +31,8 @@ pre-step for both. Each dir has its own README and, where it needs them, its own
 ## Fresh-machine setup
 
 ```sh
-git clone <this-repo> Transcriber
-cd Transcriber
+git clone <this-repo> Starling
+cd Starling
 ./install.sh
 ```
 

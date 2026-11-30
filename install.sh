@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Idempotent installer for the local Hebrew transcription pipeline.
+# Idempotent installer for Starling, the local Hebrew transcription pipeline.
 # Fresh machine:  git clone <repo> && cd <repo> && ./install.sh
 set -euo pipefail
 
@@ -81,4 +81,4 @@ case ":$PATH:" in
     ;;
 esac
 
-print "install complete."
+print "Starling: install complete."

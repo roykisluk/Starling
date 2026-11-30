@@ -1,4 +1,4 @@
-# Transcriber — operating rules & lesson log
+# Starling — operating rules & lesson log
 
 ## Rules
 - `record` → `transcribe-meeting` → `transcribe` → `notion-meeting`. Env vars set on

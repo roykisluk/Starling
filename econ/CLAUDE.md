@@ -2,7 +2,7 @@
 
 English econ seminars/lectures from an existing file. Default backend since 2026-09-29:
 Qwen3-ASR + Qwen3-ForcedAligner via mlx-audio on Metal (`--backend mlx` = whisper turbo).
-See `README.md` for usage. Root `Transcriber/` is the separate Hebrew meeting pipeline.
+See `README.md` for usage. Root `Starling/` is the separate Hebrew meeting pipeline.
 
 ## Operating rules
 
