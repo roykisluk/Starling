@@ -349,7 +349,7 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   only the lecture pipeline used it; `record` English meetings still got large-v3.
 - **How:** the tbox script (MacSync `dot_local/share/tbox/executable_transcribe`) execs
   `~/envs/asr/bin/python` and calls `econ/transcribe.py:_transcribe_qwen_torch` from tbox's
-  clone `~/projects/Transcriber` — so **that clone must exist and be pulled** for econ fixes
+  clone `~/projects/Starling` — so **that clone must exist and be pulled** for econ fixes
   to apply; missing env/clone → silent fallback to large-v3. Hebrew unchanged (ivrit.ai).
   Context/PROMPT IS used on this torch path (only mlx ignores it).
 - **Check:** `say` clip with econ terms → all right except "two-stage" → "II-stage" (synthetic
