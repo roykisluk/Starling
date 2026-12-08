@@ -56,7 +56,8 @@ trap stop INT TERM
 # and appends the summary + transcript below "My Notes". Backgrounded: no audio
 # is lost waiting on the network. No page (offline) -> notion-meeting makes one.
 page_file="$HOME/Recordings/.record-page.$$"
-{ id=$("$here/notion-meeting-page" "${name_arg:-Meeting $(date '+%Y-%m-%d %H:%M')}" \
+title=${name_arg:-Meeting $(date '+%Y-%m-%d %H:%M')}
+{ id=$("$here/notion-meeting-page" "$title" \
         "$(date -u +%Y-%m-%dT%H:%M:%SZ)") \
     && print $id > "$page_file" && open "notion://www.notion.so/$id"; } &!
 
@@ -119,6 +120,12 @@ if [[ -n ${RECORD_CONTROL:-} ]]; then
         || print -u2 "record: could not trash the Notion page $(<$page_file)"
     fi
     rm -f "$page_file"
+    # RECORD_ON_DISCARD: a command run after a discard, with RECORD_PAGE_TITLE set
+    # (Hyper+R uses it to close the page's Notion tab).
+    if [[ -n ${RECORD_ON_DISCARD:-} ]]; then
+      export RECORD_PAGE_TITLE=$title
+      eval "$RECORD_ON_DISCARD"
+    fi
     exit 0
   fi
 fi

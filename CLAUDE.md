@@ -451,3 +451,7 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   **Fix (MacSync):** Hammerspoon writes the command to `~/.cache/cmux-run-next` and presses ⌘N only; a
   one-shot `precmd` hook at the end of `.zshrc` (cmux shells only, file < 10 s old) runs it before the first
   prompt. Tested: command runs, shell functions resolve, Ctrl-C interrupts it and the shell survives.
+- **Discard closes the Notion tab (Roy, same day):** `record` now runs `RECORD_ON_DISCARD` after a discard,
+  with `RECORD_PAGE_TITLE` set; Hyper+R passes `hs -c "closeNotionTab(...)"`, which focuses the Notion window
+  whose title (= active tab's page title, e.g. `Meeting X | <workspace>`) contains it and presses ⌘W. A tab
+  Roy has since left is not touched. Tested on a throwaway page: window title matched, tab closed.
