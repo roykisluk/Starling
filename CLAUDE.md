@@ -447,3 +447,7 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
 - **Also seen:** `Error closing file: Immediate exit requested` — ffmpeg got two SIGINTs (the tty's and the
   relay), so the 2026-08-11 claim that ffmpeg doesn't get the terminal's SIGINT doesn't hold here. Not fixed;
   fragmented mp4 loses at most the last ~5 s.
+- **Then (Roy):** the command was typed into the cmux shell but never ran — the synthetic Return got lost.
+  **Fix (MacSync):** Hammerspoon writes the command to `~/.cache/cmux-run-next` and presses ⌘N only; a
+  one-shot `precmd` hook at the end of `.zshrc` (cmux shells only, file < 10 s old) runs it before the first
+  prompt. Tested: command runs, shell functions resolve, Ctrl-C interrupts it and the shell survives.
