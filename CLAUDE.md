@@ -426,3 +426,15 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   second time and puts the summary *below* it. Fill such a page by hand (insert the summary above `### Transcript`).
 - **Open:** that run also left no `.segments.txt` and took ~1 h, which looks like the Mac fallback rather than tbox
   (not checked; nothing captured the terminal output).
+
+### 2026-12-08 — Hyper+R moved to cmux; discard also trashes the Notion page
+- **Want (Roy):** Hyper+R starts `record` without a terminal in front (only the Notion notes page), and
+  Ctrl+C within 10 s throws away both the recording and the page.
+- **Design:** Hammerspoon (`init.lua`, MacSync) opens a cmux workspace with ⌘N, pastes
+  `RECORD_CONTROL=~/Recordings/.hyper-record.pid record`, then hides cmux. The cmux CLI can't be used:
+  its socket is `cmuxOnly` (processes started inside cmux). For 10 s a global Ctrl+C hotkey sends USR1.
+- **Fix in `record`:** discard now trashes the page (`PATCH /v1/pages/<id> {"in_trash": true}`), waiting up to
+  25 s for the background page creation. Closes the 2026-10 note "Discard (USR1) leaves the page in Notion"
+  (zoom_record's Discard benefits too). Trash call tested on a throwaway page.
+- **Cost:** RECORD_CONTROL skips the English prompt, so Hyper+R recordings are Hebrew.
+- **Not yet tested:** a live Hyper+R → Ctrl+C run (Roy declined the automated test).

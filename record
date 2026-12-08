@@ -97,8 +97,21 @@ export TRANSCRIBE_LANG=$lang
 if [[ -n ${RECORD_CONTROL:-} ]]; then
   rm -f "$RECORD_CONTROL"
   if (( discard )); then
-    rm -f "$out" "$page_file"
+    rm -f "$out"
     print "Discarded: $out"
+    # Trash the notes page too. It is made in the background, so give it time
+    # to land (its curl has -m 20).
+    for i in {1..25}; do [[ -s $page_file ]] && break; sleep 1; done
+    if [[ -s $page_file ]]; then
+      security find-generic-password -a notion-meeting -s notion-api-token -w \
+        | sed 's/^/Authorization: Bearer /' \
+        | curl -sSf -m 20 -X PATCH "https://api.notion.com/v1/pages/$(<$page_file)" -H @- \
+            -H "Notion-Version: 2025-09-03" -H "Content-Type: application/json" \
+            -d '{"in_trash": true}' >/dev/null \
+        && print "Notion page trashed." \
+        || print -u2 "record: could not trash the Notion page $(<$page_file)"
+    fi
+    rm -f "$page_file"
     exit 0
   fi
 fi
