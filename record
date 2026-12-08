@@ -68,6 +68,13 @@ lang=he
 discard=0
 if [[ -n ${RECORD_CONTROL:-} ]]; then
   trap 'discard=1; stop' USR1
+  # RECORD_DISCARD_WINDOW=<s> (Hyper+R): Ctrl-C in the first <s> seconds discards.
+  # Hammerspoon's own Ctrl-C hotkey covers the other apps; this covers the
+  # terminal, which got the key first on 2026-12-08.
+  if (( ${RECORD_DISCARD_WINDOW:-0} )); then
+    t0=$SECONDS
+    trap '(( SECONDS - t0 < RECORD_DISCARD_WINDOW )) && discard=1; stop' INT
+  fi
   trap 'lang=en' USR2
   print $$ > "$RECORD_CONTROL"
 fi

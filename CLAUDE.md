@@ -438,3 +438,12 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   (zoom_record's Discard benefits too). Trash call tested on a throwaway page.
 - **Cost:** RECORD_CONTROL skips the English prompt, so Hyper+R recordings are Hebrew.
 - **Not yet tested:** a live Hyper+R → Ctrl+C run (Roy declined the automated test).
+- **First live run (same day) failed:** Roy's Ctrl+C reached the cmux terminal, not Hammerspoon's global
+  Ctrl+C hotkey (console: hotkey enabled 09:26:54, deleted by the 10 s timer, never fired), so `record`
+  stopped and transcribed a 1 s file. Why the hotkey missed it is unknown (cmux was front at the time).
+  **Fix:** `RECORD_DISCARD_WINDOW=<s>` makes `record` treat SIGINT in the first <s> seconds as discard;
+  Hyper+R sets 10. Both paths now discard. Dry-run with a fake `MEETING_CAPTURE` (`cat /dev/zero`):
+  INT at ~3 s → `Discarded`, `Notion page trashed`.
+- **Also seen:** `Error closing file: Immediate exit requested` — ffmpeg got two SIGINTs (the tty's and the
+  relay), so the 2026-08-11 claim that ffmpeg doesn't get the terminal's SIGINT doesn't hold here. Not fixed;
+  fragmented mp4 loses at most the last ~5 s.
