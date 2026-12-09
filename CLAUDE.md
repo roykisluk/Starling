@@ -455,3 +455,16 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   with `RECORD_PAGE_TITLE` set; Hyper+R passes `hs -c "closeNotionTab(...)"`, which focuses the Notion window
   whose title (= active tab's page title, e.g. `Meeting X | <workspace>`) contains it and presses ⌘W. A tab
   Roy has since left is not touched. Tested on a throwaway page: window title matched, tab closed.
+
+### 2026-12-09 — `record --project <key>` files the page in a project's meetings database
+- **Want (Roy):** each research project now has its own Notion meetings database on a page shared with that
+  project's people; a meeting should land there directly instead of in the private Meeting Notes, and Roy picks
+  the project himself (a model guessing it could show a private transcript to the wrong people).
+- **Design:** `record --project <key>` exports `NOTION_PROJECT`; `notion-meeting-page` then reads the Keychain item
+  `notion-meetings-ds-<key>` instead of `notion-meetings-ds`. The env var reaches `notion-meeting`, so its own
+  page creation and the printed retry line follow it. No flag = Meeting Notes, as before. Hyper+R and the Zoom
+  auto-start pass no project yet, so their meetings still go to Meeting Notes.
+- **Setup:** the project databases share Meeting Notes' columns (Meeting name, Date, Summary), so the summary step
+  and the transcript append work unchanged. The integration must be connected to each project page;
+  `NOTION_PROJECT=<key> notion-meeting-page --check` (a read-only GET of the data source) prints `ok: <title>`,
+  and printed `404` for both keys until Roy connects it. Ids live only in the Keychain (public repo).

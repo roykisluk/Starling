@@ -1,10 +1,17 @@
 #!/usr/bin/env zsh
-# record [name]
+# record [--project <key>] [name]
 # Records mic + everything the Mac plays to ~/Recordings/<name>-<timestamp>.m4a.
 # The far end is a CoreAudio process tap (meeting-capture), so it works whatever
 # output device the call app uses, even muted. Ctrl-C stops.
+# --project <key>: file the Notion page in that project's meetings database
+# (Keychain item notion-meetings-ds-<key>, see notion-meeting-page) instead of
+# Meeting Notes.
 set -uo pipefail
 
+if [[ ${1:-} == (-p|--project) ]]; then
+  export NOTION_PROJECT=${2:?record: --project needs a key, e.g. ht}
+  shift 2
+fi
 name_arg=${1:-}            # empty unless the user actually named the meeting
 name=${name_arg:-meeting}  # filename stem only; never used as the Notion title
 MEETING_CAPTURE=${MEETING_CAPTURE:-"$HOME/bin/meeting-capture"}
@@ -139,7 +146,7 @@ print "Saved: $out"
 txt="${out:r}.txt"
 export NOTION_PAGE=$(cat "$page_file" 2>/dev/null)
 rm -f "$page_file"
-retry="${NOTION_PAGE:+NOTION_PAGE=$NOTION_PAGE }notion-meeting \"$out\"${name_arg:+ \"$name_arg\"}"
+retry="${NOTION_PAGE:+NOTION_PAGE=$NOTION_PAGE }${NOTION_PROJECT:+NOTION_PROJECT=$NOTION_PROJECT }notion-meeting \"$out\"${name_arg:+ \"$name_arg\"}"
 
 # Pass the user's name to Notion only if they actually gave one.
 nm=("$out")

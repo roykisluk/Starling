@@ -79,6 +79,17 @@ security add-generic-password -a notion-meeting -s notion-api-token -w          
 security add-generic-password -a notion-meeting -s notion-meetings-ds -w <id>   # or export NOTION_MEETINGS_DS
 ```
 
+To file a meeting straight into another meetings database with the same columns
+(one per project, say), store its id under a key and name the key when you record:
+
+```sh
+security add-generic-password -a notion-meeting -s notion-meetings-ds-<key> -w <id>
+record --project <key> standup
+NOTION_PROJECT=<key> notion-meeting-page --check   # "ok: <database title>" once the integration can see it
+```
+The integration must be added to that database's page (••• → Connections), or the
+page can't be created and the transcript can't be appended.
+
 ```sh
 notion-meeting ~/Recordings/standup-20260719-143000.m4a        # or ... "Weekly sync"
 ```

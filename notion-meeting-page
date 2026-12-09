@@ -3,14 +3,26 @@
 # Creates a Meeting Notes page whose body starts with an empty "My Notes"
 # section (Roy's own notes; the summary and transcript are appended below it).
 # Prints the new page id. Used by `record` (at start) and `notion-meeting`.
+# NOTION_PROJECT=<key> (set by `record --project <key>`) files the page in that
+# project's meetings database instead (Keychain item notion-meetings-ds-<key>).
+# notion-meeting-page --check: only checks that the integration can see the
+# database, without making a page.
 set -uo pipefail
-(( $# == 2 )) || { print -u2 "usage: notion-meeting-page <title> <date-utc-iso>"; exit 2; }
+check=0; [[ ${1:-} == --check ]] && { check=1; shift; }
+(( check || $# == 2 )) || { print -u2 "usage: notion-meeting-page <title> <date-utc-iso> | --check"; exit 2; }
 
 token=$(security find-generic-password -a notion-meeting -s notion-api-token -w) || exit 1
-# The Meeting Notes database's data source id (Notion: database ... -> Copy data source ID).
-ds=${NOTION_MEETINGS_DS:-$(security find-generic-password -a notion-meeting -s notion-meetings-ds -w 2>/dev/null)}
+# The meetings database's data source id (Notion: database ... -> Copy data source ID).
+ds_item=notion-meetings-ds${NOTION_PROJECT:+-$NOTION_PROJECT}
+ds=${NOTION_MEETINGS_DS:-$(security find-generic-password -a notion-meeting -s "$ds_item" -w 2>/dev/null)}
 [[ -n $ds ]] || { print -u2 "notion-meeting-page: set NOTION_MEETINGS_DS, or:
-  security add-generic-password -a notion-meeting -s notion-meetings-ds -w <data-source-id>"; exit 1; }
+  security add-generic-password -a notion-meeting -s $ds_item -w <data-source-id>"; exit 1; }
+if (( check )); then
+  print -r -- "Authorization: Bearer $token" | curl -sSf -m 20 \
+    "https://api.notion.com/v1/data_sources/$ds" -H @- -H "Notion-Version: 2025-09-03" \
+    | jq -re '"ok: " + ([.title[]?.plain_text] | join(""))'
+  exit
+fi
 body=$(jq -n --arg t "$1" --arg d "$2" --arg ds "$ds" '{
   parent: {type: "data_source_id", data_source_id: $ds},
   properties: {"Meeting name": {title: [{text: {content: $t}}]}, Date: {date: {start: $d}}},
