@@ -90,6 +90,13 @@ verbatim, straight from the file, after you finish. Write only the summary.
 
 Reply with only the word done."
 
+# The "Summary" heading marks where Roy's notes end; meeting-tasks reads up to it.
+"${0:A:h}/meeting-tasks" --mark "$page" || {
+  print -u2 "notion-meeting: could not prepare the page."
+  print -u2 "Retry with:  NOTION_PAGE=$page notion-meeting \"$input\"${title:+ \"$title\"}"
+  exit 1
+}
+
 print "notion-meeting: summarizing into $url via claude (~30-60s)..."
 err=$(mktemp)
 # claude exits 0 even when it did nothing: the claude.ai Notion connector loads
@@ -122,5 +129,13 @@ print "Notion: $url"
 # regardless of length. (notion-append-transcript prints its own retry line.)
 "${0:A:h}/notion-append-transcript" "$url" "$txt" || {
   print -u2 "notion-meeting: page created, transcript append failed."
+  print -u2 "After the retry, add the to-do rows with:  meeting-tasks $page"
   exit 1
 }
+
+# Roy's notes -> to-do rows -> the planner. Detached: it can wait up to 2 hours
+# for the Project field, and Hammerspoon starts no new recording while `record` runs.
+log="$HOME/Recordings/meeting-tasks.log"
+mkdir -p "${log:h}"
+nohup "${0:A:h}/meeting-tasks" "$page" >> "$log" 2>&1 < /dev/null &!
+print "To-do rows: in the background (log: $log)"

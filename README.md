@@ -4,7 +4,8 @@ Zero-cost, fully local pipeline: record your mic **plus** system audio (e.g. a
 Zoom call, without Zoom's recorder), then transcribe to Hebrew with
 whisper.cpp and the [ivrit.ai](https://huggingface.co/ivrit-ai) fine-tuned
 `whisper-large-v3` model, then file it into a Notion "Meeting Notes" database
-(auto title + summary). Commands: `record`, `transcribe`, `notion-meeting`.
+(auto title + summary). Commands: `record`, `transcribe`, `notion-meeting`,
+`meeting-tasks` (your notes become to-do rows).
 
 Mic and system audio are recorded on **separate channels** and transcribed
 separately, so the final transcript is speaker-labeled: `[Me]` (your mic / near
@@ -43,7 +44,7 @@ cd Starling
 - downloads the small Silero VAD model `ggml-silero-v5.1.2.bin` (~865 KB,
   size-verified, also gitignored);
 - compiles the Swift CoreAudio helper `meeting-capture` into `~/bin`;
-- symlinks `record`, `transcribe`, `transcribe-meeting`, and `notion-meeting`
+- symlinks `record`, `transcribe`, `transcribe-meeting`, `notion-meeting`, and `meeting-tasks`
   into `~/bin` and adds `~/bin` to your `PATH` in `~/.zshrc` if it isn't already
   there.
 

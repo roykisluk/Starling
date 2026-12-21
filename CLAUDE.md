@@ -1,7 +1,7 @@
 # Starling — operating rules & lesson log
 
 ## Rules
-- `record` → `transcribe-meeting` → `transcribe` → `notion-meeting`. Env vars set on
+- `record` → `transcribe-meeting` → `transcribe` → `notion-meeting` → `meeting-tasks` (detached). Env vars set on
   `record` propagate down (child processes), so per-run overrides go on the `record` line.
 - Knobs: `TRANSCRIBE_LANG` (default `he`), `TRANSCRIBE_MODEL`, `TRANSCRIBE_VAD` (`0` off),
   `TRANSCRIBE_VAD_MODEL`, `TRANSCRIBE_PROMPT` (vocab biasing).
@@ -468,3 +468,22 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   and the transcript append work unchanged. The integration must be connected to each project page;
   `NOTION_PROJECT=<key> notion-meeting-page --check` (a read-only GET of the data source) prints `ok: <title>`,
   and printed `404` for both keys until Roy connects it. Ids live only in the Keychain (public repo).
+
+### 2026-12-21 — `meeting-tasks`: Roy's notes become to-do rows, and the planner starts
+- **Want (Roy):** after a recording, the page files itself under its project, each note becomes a to-do row (short
+  title, the note verbatim as the body), and the research pipeline starts without a message.
+- **Design:** `notion-meeting` starts `meeting-tasks <page>` when the transcript is in. It waits up to 2 h for exactly
+  one *Project* on the page (never guessed: the project decides who can read the transcript), moves the page, makes the
+  rows, and calls the pipeline's `agents/plan-next` over ssh. Log: `~/Recordings/meeting-tasks.log`.
+- **Keychain:** `notion-meetings-ds-<Project>` and `notion-tasks-ds-<Project>`, `<Project>` being the option's exact
+  text. `record --project <key>` uses the same items, so its key is now that text too.
+- **Verbatim:** the model sees the notes only to write titles, with no tools; the script copies the blocks. An image or
+  file cannot be copied, so it becomes a link to the meeting page.
+- **Where the notes end:** the summary starts with a heading 3, which Roy may also use in his notes, so `notion-meeting`
+  now adds a heading 2 "Summary" first (`--mark`) and `meeting-tasks` refuses a page without it.
+- **Detached on purpose:** Hammerspoon starts no new recording while `record` runs, so a 2-hour wait inside it would
+  lose the next Zoom meeting.
+- **No duplicates:** a meeting that has rows gets no more; a failure trashes the rows of that run; writes are repeated
+  only on 429, since after a timeout the row may exist.
+- **Tested:** `meeting-tasks --self-check` (a fake Notion). A move through the Notion connector kept the page id, body,
+  Date and Attendees. **Not yet run:** the script against the real API, and a real recording.

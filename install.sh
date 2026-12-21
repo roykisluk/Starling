@@ -60,13 +60,14 @@ done
 
 # 6. Install record & transcribe into ~/bin (symlink -> repo, so the model
 #    beside them is found and repo edits take effect immediately)
-chmod +x "$REPO/record" "$REPO/transcribe" "$REPO/transcribe-meeting" "$REPO/notion-meeting" "$REPO/lecture-subtitles"
+chmod +x "$REPO/record" "$REPO/transcribe" "$REPO/transcribe-meeting" "$REPO/notion-meeting" "$REPO/meeting-tasks" "$REPO/lecture-subtitles"
 ln -sf "$REPO/record" "$BIN/record"
 ln -sf "$REPO/transcribe" "$BIN/transcribe"
 ln -sf "$REPO/transcribe-meeting" "$BIN/transcribe-meeting"
 ln -sf "$REPO/notion-meeting" "$BIN/notion-meeting"
+ln -sf "$REPO/meeting-tasks" "$BIN/meeting-tasks"
 ln -sf "$REPO/lecture-subtitles" "$BIN/lecture-subtitles"
-print "installed: record, transcribe, transcribe-meeting, notion-meeting, lecture-subtitles, meeting-capture -> $BIN"
+print "installed: record, transcribe, transcribe-meeting, notion-meeting, meeting-tasks, lecture-subtitles, meeting-capture -> $BIN"
 
 # 7. Ensure ~/bin is on PATH (append to ~/.zshrc only if missing)
 case ":$PATH:" in
