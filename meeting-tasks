@@ -296,13 +296,21 @@ def wait_project(api, page, minutes=WAIT_MIN, sleep=time.sleep, tell=tell):
 
 
 def move(api, page, meetings_ds):
-    parent = api.call("GET", f"pages/{page}")["parent"].get("data_source_id", "")
+    was = api.call("GET", f"pages/{page}")
+    parent = was["parent"].get("data_source_id", "")
     if parent.replace("-", "") == meetings_ds.replace("-", ""):
         return
     api.call("POST", f"pages/{page}/move", {
         "parent": {"type": "data_source_id", "data_source_id": meetings_ds},
         "missing_properties": "omit"})
     say("page moved to the project's meetings")
+    # A move drops, without a word, a name the project's list does not have yet;
+    # writing the names back adds them to that list.
+    names = [o["name"] for o in was["properties"].get("Attendees", {}).get("multi_select") or []]
+    if names:
+        say("attendees: " + ", ".join(names))
+        api.call("PATCH", f"pages/{page}", {"properties": {
+            "Attendees": {"multi_select": [{"name": n} for n in names]}}})
 
 
 def mark(api, page):
@@ -369,6 +377,7 @@ class FakeNotion:
     def __init__(self):
         self.n, self.kids, self.rows, self.trashed, self.fail_after = 0, {}, [], [], None
         self.projects, self.parent, self.moves = [[]], "inbox", 0
+        self.attendees = [{"name": "Known", "id": "1"}, {"name": "Typed", "id": "2"}]
 
     def add(self, parent, kind, text="", kids=(), **extra):
         self.n += 1
@@ -405,13 +414,18 @@ class FakeNotion:
             return self.rows[-1]
         if part[-1] == "move":
             self.parent, self.moves = body["parent"]["data_source_id"], self.moves + 1
+            self.attendees = self.attendees[:1]     # as Notion does (2026-12-21)
+            return {}
+        if method == "PATCH" and "properties" in body:
+            self.attendees = body["properties"]["Attendees"]["multi_select"]
             return {}
         if method == "PATCH":
             self.trashed.append(part[1])
             return {}
         names = self.projects.pop(0) if len(self.projects) > 1 else self.projects[0]
         return {"parent": {"data_source_id": self.parent}, "properties": {
-            "Project": {"multi_select": [{"name": n} for n in names]}}}
+            "Project": {"multi_select": [{"name": n} for n in names]},
+            "Attendees": {"multi_select": self.attendees}}}
 
 
 def self_check():
@@ -490,6 +504,7 @@ def self_check():
     assert api.moves == 0, "moved a page already in place"
     move(api, "p", "other")
     assert api.moves == 1
+    assert api.attendees == [{"name": "Known"}, {"name": "Typed"}], "a typed attendee was lost"
     print("self-check ok")
     return 0
 

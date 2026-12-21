@@ -485,5 +485,7 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   lose the next Zoom meeting.
 - **No duplicates:** a meeting that has rows gets no more; a failure trashes the rows of that run; writes are repeated
   only on 429, since after a timeout the row may exist.
+- **A move loses new attendees:** a multi-select value the target database does not list yet is dropped with no error
+  (tested 2026-12-21: "ZZ test" vanished, "Itay" stayed). So the script reads the names first and writes them back after.
 - **Tested:** `meeting-tasks --self-check` (a fake Notion). A move through the Notion connector kept the page id, body,
   Date and Attendees. **Not yet run:** the script against the real API, and a real recording.
