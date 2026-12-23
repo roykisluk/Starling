@@ -486,6 +486,16 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
 - **No duplicates:** a meeting that has rows gets no more; a failure trashes the rows of that run; writes are repeated
   only on 429, since after a timeout the row may exist.
 - **A move loses new attendees:** a multi-select value the target database does not list yet is dropped with no error
-  (tested 2026-12-21: "ZZ test" vanished, "Itay" stayed). So the script reads the names first and writes them back after.
+  (tested 2026-12-21: a new name vanished, a listed one stayed). So the script reads the names first and writes them back after.
 - **Tested:** `meeting-tasks --self-check` (a fake Notion). A move through the Notion connector kept the page id, body,
-  Date and Attendees. **Not yet run:** the script against the real API, and a real recording.
+  Date and Attendees. On 2026-12-23 the script ran against the real API with `--no-start`: a test page moved with its
+  date and both attendees (one new to the target list), and its two notes became two linked Inbox rows, the nested
+  bullet kept. Not covered: a real recording, and the call to `plan-next`.
+- **Connect the integration to each project page:** without it every call on that project's databases returns 404.
+  Notion: ••• → More → Connections → the integration → Add to page. Its databases inherit the access; check with
+  `notion-meeting-page --check`. A new project needs this too.
+- **A rerun after the move failed** ("the page has no Project field") → the project databases have no such field, so the
+  script no longer knew the project → it now matches the page's database to the Keychain items, counting only names
+  that have both a meetings and a tasks item, since an old item may hold the same meetings id.
+- **Notion links open the desktop app** (a browser script kept pulling it to the front) → the web page hands over to
+  the app on a Mac → give the tab a Linux user agent (CDP `Emulation.setUserAgentOverride`) before loading the page.

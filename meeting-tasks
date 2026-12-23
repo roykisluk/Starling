@@ -11,7 +11,8 @@ project's pipeline:
   4. asks the pipeline machine to plan it (agents/plan-next over ssh).
 Safe to rerun: a meeting that already has rows gets no new ones.
 
---project NAME   skip the Project field (needed once the page has moved).
+--project NAME   skip the Project field (a page already moved is recognised by
+                 its database).
 --no-start       file the page and add the rows, but start no pipeline (for tests).
 --mark PAGE      add the "Summary" heading that ends My Notes (notion-meeting
                  calls this before the summary is written).
@@ -295,6 +296,26 @@ def wait_project(api, page, minutes=WAIT_MIN, sleep=time.sleep, tell=tell):
     raise Stop(f"no single Project after {minutes} minutes")
 
 
+def project_names(dump):
+    """The names with both databases: an old item may hold the same meetings id."""
+    meetings, tasks = (set(re.findall(rf'"svce"<blob>="notion-{k}-ds-([^"]+)"', dump))
+                       for k in ("meetings", "tasks"))
+    return meetings & tasks
+
+
+def meeting_databases():
+    """{data source id: project} from the Keychain; the dump lists names, no secrets."""
+    dump = subprocess.run(["security", "dump-keychain"], capture_output=True).stdout.decode(errors="replace")
+    return {keychain(f"notion-meetings-ds-{n}"): n for n in project_names(dump)}
+
+
+def filed_under(api, page, databases):
+    """The project of a page that has already moved: the project databases have
+    no Project field, so a rerun knows it only by the database it is in."""
+    parent = api.call("GET", f"pages/{page}")["parent"].get("data_source_id", "").replace("-", "")
+    return next((n for ds, n in databases.items() if ds.replace("-", "") == parent), None)
+
+
 def move(api, page, meetings_ds):
     was = api.call("GET", f"pages/{page}")
     parent = was["parent"].get("data_source_id", "")
@@ -356,7 +377,8 @@ def main(argv):
         if marking:
             mark(api, page)
             return 0
-        project = project or wait_project(api, page)
+        project = (project or filed_under(api, page, meeting_databases())
+                   or wait_project(api, page))
         meetings_ds, tasks_ds = (keychain(f"notion-{k}-ds-{project}") for k in ("meetings", "tasks"))
         move(api, page, meetings_ds)
         make_rows(api, page, tasks_ds, ask_titles)
@@ -504,6 +526,11 @@ def self_check():
     assert api.moves == 0, "moved a page already in place"
     move(api, "p", "other")
     assert api.moves == 1
+    item = '    "svce"<blob>="notion-%s-ds%s"\n'
+    assert project_names("".join(item % i for i in (
+        ("meetings", ""), ("meetings", "-A"), ("tasks", "-A"), ("meetings", "-old")))) == {"A"}
+    assert filed_under(api, "p", {"in-box": "A", "ot-her": "B"}) == "B", "a moved page lost its project"
+    assert filed_under(api, "p", {"in-box": "A"}) is None
     assert api.attendees == [{"name": "Known"}, {"name": "Typed"}], "a typed attendee was lost"
     print("self-check ok")
     return 0
