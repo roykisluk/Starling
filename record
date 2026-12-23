@@ -17,15 +17,16 @@ name=${name_arg:-meeting}  # filename stem only; never used as the Notion title
 MEETING_CAPTURE=${MEETING_CAPTURE:-"$HOME/bin/meeting-capture"}
 here=${0:A:h}   # inside a function $0 is the function's name
 
-command -v ffmpeg >/dev/null 2>&1 || { print -u2 "record: ffmpeg not found (run install.sh)."; exit 1; }
-[[ -x $MEETING_CAPTURE ]] || { print -u2 "record: $MEETING_CAPTURE missing (run install.sh)."; exit 1; }
+# Hyper+R runs this in a hidden workspace, so every failure also goes to Matrix.
+tell() { "$here/tell-roy" "⚠️ Recording${name_arg:+ $name_arg}: $1" &>/dev/null </dev/null &!; }
+fail() { print -u2 "record: $1"; tell "$1"; exit 1; }
+
+command -v ffmpeg >/dev/null 2>&1 || fail "ffmpeg not found (run install.sh)."
+[[ -x $MEETING_CAPTURE ]] || fail "$MEETING_CAPTURE missing (run install.sh)."
 
 # Mic's own rate; mic channels + the tap's 2 (no resampling, no downmix).
 read rate nch <<<"$("$MEETING_CAPTURE" --format)"
-if [[ -z ${nch:-} ]]; then
-  print -u2 "record: could not set up audio capture (see message above)."
-  exit 1
-fi
+[[ -n ${nch:-} ]] || fail "could not set up audio capture, nothing is being recorded."
 
 # Record until Ctrl-C. `|| true` so a SIGINT stop still prints the next step.
 # Capture ALL channels as-is (no downmix): mic first, the tap last,
@@ -138,10 +139,7 @@ if [[ -n ${RECORD_CONTROL:-} ]]; then
 fi
 
 print ""
-if [[ ! -f $out ]]; then
-  print -u2 "record: no file was written."
-  exit 1
-fi
+[[ -f $out ]] || fail "no file was written."
 print "Saved: $out"
 txt="${out:r}.txt"
 export NOTION_PAGE=$(cat "$page_file" 2>/dev/null)
@@ -158,19 +156,12 @@ tx() {
   timeout 20 ssh -o BatchMode=yes devbox true 2>/dev/null \
     && zsh -ic "tbox transcribe -l $lang ${(q)out}" && return
   print -u2 "record: tbox unreachable or failed — transcribing on this Mac."
+  tell "tbox could not transcribe, so this Mac does it (slower)."
   "$here/transcribe-meeting" "$out"
 }
-if ! tx; then
-  print -u2 "record: transcription failed."
-  print -u2 "Recording is safe at: $out"
-  print -u2 "Retry with:  $retry"
-  exit 1
-fi
-if ! "${0:A:h}/notion-meeting" "${nm[@]}"; then
-  print -u2 "record: Notion upload failed (transcript is on disk)."
-  print -u2 "Retry with:  $retry"
-  exit 1
-fi
+tx || fail "transcription failed. The recording is safe at $out. Retry on the Mac: $retry"
+"$here/notion-meeting" "${nm[@]}" \
+  || fail "the summary or transcript did not reach Notion (the transcript is on disk). Retry on the Mac: $retry"
 
 print ""
 print "Saved:      $out"

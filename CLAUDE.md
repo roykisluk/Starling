@@ -499,3 +499,25 @@ The header blames `-mc 192` for a "lowercase run-on gibberish" collapse. On this
   that have both a meetings and a tasks item, since an old item may hold the same meetings id.
 - **Notion links open the desktop app** (a browser script kept pulling it to the front) → the web page hands over to
   the app on a Mac → give the tab a Linux user agent (CDP `Emulation.setUserAgentOverride`) before loading the page.
+
+### 2026-12-23 — `meeting-tasks` asks before anything is planned; two projects; every failure on Matrix
+- **Want (Roy):** a meeting may be about two projects; not every note is a task, nor every task his; people add rows by hand
+  during the meeting; and he wants a numbered list on Matrix to approve or change before the pipeline plans.
+- **Sorting:** one `claude -p` call with no tools gives each note a kind (for the pipeline, his by hand, someone else's, not a
+  task), a project, an owner and a title; the script still copies the note itself. Unsure = listed as a task, since a wrong
+  one is dropped in a word and a missing one is never seen. A reply that fails the checks lists every note as a task.
+- **Code over model:** a heading that is exactly a project's name decides the project; a row's own Owner decides whose it
+  is; names that are not in the Owner list are thrown away.
+- **Two projects:** the page moves to the first and a full copy goes to each other one (Roy's choice,
+  12-23). Each row links to its own project's page.
+- **Rows added by hand** used to make the script skip every note, because its "already has rows" test counted them. → The
+  test is gone. What is done is written to `~/Recordings/.meeting-tasks/<page>.json` after every step, and a rerun goes on
+  from there. The self-check stops the run at each of 12 points and reruns it: same rows, none twice. This replaced the
+  look-up of a moved page's project in the Keychain (added this morning).
+- **No notes:** tasks suggested from the summary go on the list; a row is made only for those he approves.
+- **The list** goes to the pipeline's `agents/propose` over ssh, which posts it, waits, and starts the planners.
+- **`tell-roy`:** every failure of `record` and `meeting-tasks` goes to Matrix, through the pipeline machine or, when that is
+  down, straight from the Mac; offline, it tries for 12 hours. Before, a failed transcription or summary was only printed
+  in a hidden terminal. **Not covered:** the Mac dying or restarting between the recording and the transcript.
+- **Tested:** self-check; the real API and the real model on throwaway private databases (6 notes and 2 open rows, all sorted right;
+  30 s); a rerun did nothing. **Not yet run:** a real recording.

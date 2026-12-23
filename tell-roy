@@ -1,0 +1,14 @@
+#!/usr/bin/env zsh
+# tell-roy <line>: a Mac notification, and the same line to Roy on Matrix: the Pipeline room through tbox, or, when tbox
+# cannot be reached, the alert room straight from this Mac (matrix-send, on Roy's machines only). With neither (offline)
+# it tries again every minute for 12 hours, so call it in the background. Exit 1: never sent.
+# Seam: TELL_TRIES=<n> (default 720).
+line=${1:?usage: tell-roy <line>}
+osascript -e 'on run a' -e 'display notification (item 1 of a) with title "Starling"' -e 'end run' "$line" >/dev/null 2>&1
+send=${commands[matrix-send]:-$HOME/.local/bin/matrix-send}
+for i in {1..${TELL_TRIES:-720}}; do
+  timeout 100 ssh -o BatchMode=yes devbox "~/TaxPipeline/tools/notify coding ${(qq)line}" </dev/null >/dev/null 2>&1 && exit 0
+  [[ -x $send ]] && timeout 30 "$send" "$line" >/dev/null 2>&1 && exit 0
+  (( i < ${TELL_TRIES:-720} )) && sleep 60
+done
+exit 1

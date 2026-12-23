@@ -133,7 +133,7 @@ print "Notion: $url"
   exit 1
 }
 
-# Roy's notes -> to-do rows -> the planner. Detached: it can wait up to 2 hours
+# Roy's notes -> to-do rows -> the list he approves on Matrix. Detached: it can wait up to 2 hours
 # for the Project field, and Hammerspoon starts no new recording while `record` runs.
 log="$HOME/Recordings/meeting-tasks.log"
 mkdir -p "${log:h}"

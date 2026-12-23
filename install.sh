@@ -60,7 +60,7 @@ done
 
 # 6. Install record & transcribe into ~/bin (symlink -> repo, so the model
 #    beside them is found and repo edits take effect immediately)
-chmod +x "$REPO/record" "$REPO/transcribe" "$REPO/transcribe-meeting" "$REPO/notion-meeting" "$REPO/meeting-tasks" "$REPO/lecture-subtitles"
+chmod +x "$REPO/record" "$REPO/transcribe" "$REPO/transcribe-meeting" "$REPO/notion-meeting" "$REPO/meeting-tasks" "$REPO/tell-roy" "$REPO/lecture-subtitles"
 ln -sf "$REPO/record" "$BIN/record"
 ln -sf "$REPO/transcribe" "$BIN/transcribe"
 ln -sf "$REPO/transcribe-meeting" "$BIN/transcribe-meeting"

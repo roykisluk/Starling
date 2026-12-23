@@ -5,7 +5,7 @@ Zoom call, without Zoom's recorder), then transcribe to Hebrew with
 whisper.cpp and the [ivrit.ai](https://huggingface.co/ivrit-ai) fine-tuned
 `whisper-large-v3` model, then file it into a Notion "Meeting Notes" database
 (auto title + summary). Commands: `record`, `transcribe`, `notion-meeting`,
-`meeting-tasks` (your notes become to-do rows).
+`meeting-tasks` (your notes become to-do rows, and a list of tasks to approve).
 
 Mic and system audio are recorded on **separate channels** and transcribed
 separately, so the final transcript is speaker-labeled: `[Me]` (your mic / near
